@@ -1,0 +1,12 @@
+torch
+transformers
+accelerate
+bitsandbytes
+langchain
+langchain-community
+langchain-huggingface
+chromadb
+pysqlite3-binary
+sentence-transformers
+huggingface_hub
+psycopg2-binary

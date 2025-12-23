@@ -1,0 +1,10 @@
+SELECT
+      p.sistema AS "Sistema"
+    , p.numero_processo AS "Numero do proceso"
+    , p.comarca AS "Comarca"
+    , p.unidade as "Unidade"
+    , p.codigo_classe || ' - ' || p.classe AS "Classe"
+    , p.codigo_assunto || ' - ' || p.assunto AS "Assunto"
+FROM bi.processos_pendentes p
+WHERE
+    p.comarca = 'NATAL' AND p.unidade LIKE '2%Vara%Fiscal% ';

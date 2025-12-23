@@ -1,0 +1,48 @@
+[
+    {
+        "table_name": "tb_clientes",
+        "description": "Tabela mestre de clientes da empresa. Contém dados cadastrais e status de fidelidade.",
+        "columns": [
+            {"name": "id_cliente", "description": "Identificador único do cliente."},
+            {"name": "dt_cadastro", "description": "Data de entrada do cliente no sistema."},
+            {"name": "flag_ativo", "description": "Indica se o cliente está ativo (1) ou inativo (0)."},
+            {"name": "segmento", "description": "Segmentação de valor: 'Varejo', 'Prime' ou 'Private'."}
+        ],
+        "business_rules": [
+            "Clientes 'Private' têm atendimento prioritário.",
+            "Um cliente é considerado 'Churn' se flag_ativo for 0."
+        ]
+    },
+    {
+        "table_name": "tb_transacoes",
+        "description": "Registro de todas as compras realizadas, incluindo valores e impostos.",
+        "columns": [
+            {"name": "id_transacao", "description": "Chave primária da transação."},
+            {"name": "id_cliente", "description": "Chave estrangeira para tb_clientes."},
+            {"name": "vlr_bruto", "description": "Valor total da venda antes dos descontos."},
+            {"name": "vlr_liquido", "description": "Valor final pago pelo cliente."}
+        ],
+        "business_rules": [
+            "O ticket médio é calculado pela média de vlr_liquido apenas de transações concluídas.",
+            "Transações acima de R$ 10.000 são auditadas automaticamente."
+        ]
+    },
+    {
+        "table_name": "bi.processos_pendentes",
+        "description": "Tabela que contém os processos judiciais que ainda não foram finalizados (pendentes) no sistema de inteligência de negócio.",
+        "columns": [
+            {"name": "sistema", "description": "O sistema informatizado de origem do processo (ex: PJe, SAJ)."},
+            {"name": "numero_processo", "description": "O número único de identificação do processo judicial."},
+            {"name": "comarca", "description": "A região geográfica ou cidade onde o processo está tramitando."},
+            {"name": "unidade", "description": "A vara ou unidade judiciária específica responsável pelo processo."},
+            {"name": "codigo_classe", "description": "Código numérico que identifica a categoria do processo."},
+            {"name": "classe", "description": "Descrição textual da categoria do processo (ex: Execução Fiscal, Mandado de Segurança)."},
+            {"name": "codigo_assunto", "description": "Código numérico que identifica o tema principal do processo."},
+            {"name": "assunto", "description": "Descrição textual do tema do processo (ex: IPTU, Dívida Ativa)."}
+        ],
+        "business_rules": [
+            "Processos pendentes são aqueles que aguardam julgamento ou baixa definitiva.",
+            "A unidade '2ª Vara Fiscal' geralmente trata de questões relacionadas a impostos e dívidas públicas da cidade/estado."
+        ]
+    }
+]

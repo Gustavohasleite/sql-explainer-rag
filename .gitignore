@@ -1,0 +1,24 @@
+# Python artifacts
+__pycache__/
+*.pyc
+
+# Virtual Environments
+venv/
+venv_sql_rag/
+env/
+.env
+
+# Large Data & Cache (Generated folders)
+chroma_db/
+model_cache/
+*.pkl
+
+# Slurm Logs & Outputs
+logs/
+*.log
+*.err
+*.out
+
+# OS specific
+.DS_Store
+Thumbs.db
