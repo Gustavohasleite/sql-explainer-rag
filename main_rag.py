@@ -1,7 +1,7 @@
 import os
 import torch
 
-# Patch para SQLite antigo em clusters
+# patch para sqlite antigo em clusters
 try:
     __import__('pysqlite3')
     import sys
@@ -13,7 +13,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline
 from langchain_community.vectorstores import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 
-# Configurações
+# configurações
 DB_DIR = "chroma_db"
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 MODEL_PATH = "./model_cache"
@@ -23,8 +23,6 @@ def get_context(query_sql):
     embedding_func = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
     vectordb = Chroma(persist_directory=DB_DIR, embedding_function=embedding_func)
     
-    # Busca por similaridade. Em um caso real, poderíamos extrair nomes de tabelas da SQL.
-    # Aqui, passamos a query inteira para o embedding encontrar tabelas relacionadas.
     docs = vectordb.similarity_search(query_sql, k=2)
     
     context = ""
@@ -35,12 +33,9 @@ def get_context(query_sql):
 def generate_explanation(query_sql, context):
     print("Carregando Llama 3 e gerando explicação...")
     
-    # Carregamento otimizado para GPU
     model_id = "meta-llama/Meta-Llama-3-8B-Instruct"
     
-    # Se o diretório de cache existir e tiver arquivos, tentamos carregar dele
-    # Caso contrário, o transformers tentará baixar (requer internet e HF_TOKEN)
-    
+    # carrega do cache local ou baixa se necessário
     tokenizer = AutoTokenizer.from_pretrained(model_id, cache_dir=MODEL_PATH)
     model = AutoModelForCausalLM.from_pretrained(
         model_id,
@@ -69,8 +64,7 @@ Analise a seguinte consulta SQL e explique seu objetivo e filtros de negócio:
 {query_sql}
 
 Responda em Português do Brasil:
-<|eot_id|><|start_header_id|>assistant<|end_header_id|>
-"""
+<|eot_id|><|start_header_id|>assistant<|end_header_id|> """
 
     outputs = pipe(
         prompt,
@@ -80,11 +74,9 @@ Responda em Português do Brasil:
         top_p=0.9,
     )
     
-    # Retorna apenas o texto gerado, removendo o prompt
     return outputs[0]["generated_text"].replace(prompt, "")
 
 if __name__ == "__main__":
-    # Carregando a query do arquivo de teste (agora local na pasta)
     with open("query_teste.txt", "r", encoding="utf-8") as f:
         test_sql = f.read()
 

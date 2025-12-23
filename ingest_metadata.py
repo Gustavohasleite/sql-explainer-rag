@@ -1,7 +1,7 @@
 import json
 import os
 
-# Patch para SQLite antigo em clusters
+# patch para sqlite antigo em clusters
 try:
     __import__('pysqlite3')
     import sys
@@ -13,7 +13,7 @@ from langchain_community.vectorstores import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.documents import Document
 
-# Configurações
+# configurações
 DATA_PATH = "data_dictionary.json"
 DB_DIR = "chroma_db"
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -30,8 +30,7 @@ def load_data():
 def create_documents(data):
     docs = []
     for entry in data:
-        # Criamos um texto rico combinando descrição da tabela, colunas e regras
-        # Isso ajuda o modelo de embedding a encontrar este contexto quando a query SQL citar a tabela ou colunas
+        # cria documento rico com metadados da tabela
         content = f"Tabela: {entry['table_name']}\nDescrição: {entry['description']}\n"
         
         content += "Colunas:\n"
@@ -43,9 +42,7 @@ def create_documents(data):
             for rule in entry['business_rules']:
                 content += f"- {rule}\n"
         
-        # Metadata ajuda na filtragem se necessário
         metadata = {"table_name": entry['table_name']}
-        
         docs.append(Document(page_content=content, metadata=metadata))
     return docs
 
@@ -59,7 +56,6 @@ def main():
     print(f"Criados {len(documents)} documentos de contexto.")
 
     print(f"Carregando modelo de embedding: {EMBEDDING_MODEL}")
-    # Usamos um modelo leve que roda bem até em CPU
     embedding_func = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
 
     print(f"Criando/Atualizando Vector Database em '{DB_DIR}'...")
@@ -68,10 +64,6 @@ def main():
         embedding=embedding_func,
         persist_directory=DB_DIR
     )
-    
-    # ChromaDB persiste automaticamente nas versões mais novas, 
-    # mas chamar persist() explicitamente garante em versões antigas
-    # vectordb.persist() 
     
     print("--- Ingestão Concluída com Sucesso! ---")
 
